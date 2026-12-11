@@ -2041,6 +2041,20 @@ describe('Hono with `app.route`', () => {
 
     app.route('/sub', sub)
 
+    it('Should return 500 when onError throws', async () => {
+      const app = new Hono()
+      app.get('/x', () => {
+        throw new Error('original')
+      })
+      app.onError(() => {
+        throw new Error('handler failed')
+      })
+
+      const res = await app.request('http://localhost/x')
+      expect(res.status).toBe(500)
+      expect(await res.text()).toBe('Internal Server Error')
+    })
+
     it('GET /posts/123 for sub', async () => {
       const res = await app.request('https://example.com/sub/posts/123')
       expect(res.status).toBe(200)

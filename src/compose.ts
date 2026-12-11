@@ -59,8 +59,15 @@ export const compose = <E extends Env = Env>(
           if (onError) {
             const error = toError(err)
             context.error = error
-            res = await onError(error, context)
-            isError = true
+            try {
+              res = await onError(error, context)
+              isError = true
+            } catch (handlerError) {
+              const fallback = toError(handlerError)
+              context.error = fallback
+              res = context.text('Internal Server Error', 500)
+              isError = true
+            }
           } else {
             throw err
           }

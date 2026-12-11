@@ -332,10 +332,16 @@ class Hono<
     this.routes.push(r)
   }
 
-  #handleError(err: unknown, c: Context<E>): Response | Promise<Response> {
+  async #handleError(err: unknown, c: Context<E>): Promise<Response> {
     const error = toError(err)
     c.error = error
-    return this.errorHandler(error, c)
+    try {
+      return await this.errorHandler(error, c)
+    } catch (handlerError) {
+      const fallback = toError(handlerError)
+      c.error = fallback
+      return errorHandler(fallback, c)
+    }
   }
 
   #dispatch(
